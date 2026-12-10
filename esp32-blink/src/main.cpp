@@ -46,12 +46,34 @@ float readMilkResistence(){
 return R_REF*(adcAvg/(4095.0-adcAvg));
 }
 void loop(){
-    digitalWrite(LED_PIN, HIGH);
-    Serial.println("LED ON");
-    delay(1000);
-    digitalWrite(LED_PIN, LOW);
-    Serial.println("LED OFF");
-    delay(1000);
+    sensors.requestTemperatures();
+    float tempC=sensors.getTempCByIndex(0);
+    if(tempC=DEVICE_DISCONNECTED_C){
+        Serial.println("ERROR:DS18B20 not found! CHeck 4.7k pull up resistor");
+        tempC=25.0;
+
+    }
+    float rMilk=readMilkResistence();
+    if(rMilk<0){
+        Serial.print("Temp:");
+        Serial.print(tempC,1);
+        Serial.println("C|Probe in AIR (dip into milk)");
+    }else{
+        float ecRaw=(1000.0*K_CELL)/rMilk;
+        float ec25=ecRaw/(1.0+0.02*(tempC-25.0));
+        Serial.print("Temp:");
+        Serial.print(tempC,1);
+        Serial.print("C|");
+        Serial.print("R_milk:");
+        Serial.print(rMilk,0);
+        Serial.print("0hm|");
+        Serial.print("EC25:");
+        Serial.print(ec25,2);
+        Serial.println("mS/cm");
+
+    }
+    delay(2000);
+    }
     
 
 }
